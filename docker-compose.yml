@@ -1,0 +1,52 @@
+version: '3.8'
+
+# 服务配置：MySQL + 后端
+services:
+  # MySQL 8.0 服务
+  mysql:
+    image: mysql:8.0          # 指定MySQL版本（与需求一致）
+    container_name: ai_team_mysql  # 容器名称，便于管理
+    restart: always           # 容器异常自动重启（生产级配置）
+    env_file: .env            # 读取环境变量（密码、数据库名等）
+    environment:
+      # 从.env读取配置，自动创建数据库和用户
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306"           # 端口映射，宿主机3306对应容器3306
+    volumes:
+      - mysql_data:/var/lib/mysql  # 数据卷挂载，持久化MySQL数据（重启不丢失）
+    networks:
+      - app_network           # 加入自定义网络，与后端互通
+    healthcheck:
+      # 健康检查，确保MySQL启动成功后再启动后端
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${MYSQL_USER}", "-p${MYSQL_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 后端服务（FastAPI + SQLAlchemy）
+  backend:
+    build: ./backend          # 从backend目录构建Docker镜像
+    container_name: ai_team_backend
+    restart: always
+    env_file: .env
+    ports:
+      - "8000:8000"           # 后端端口映射
+    depends_on:
+      mysql:
+        condition: service_healthy  # 等待MySQL健康后再启动后端
+    networks:
+      - app_network
+    command: ["python", "main.py"]  # 启动命令
+
+# 自定义网络：确保MySQL和后端能互通
+networks:
+  app_network:
+    driver: bridge
+
+# 数据卷：持久化MySQL数据
+volumes:
+  mysql_data:

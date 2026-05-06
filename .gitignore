@@ -1,0 +1,44 @@
+# 环境变量（密码文件，禁止上传）
+.env
+
+# Python 缓存/虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+venv/
+env/
+
+# Docker 相关（数据卷、缓存，不上传）
+docker-data/
+mysql_data/
+*.dockerignore
+.dockerignore
+container-logs/
+
+# IDE 配置（不上传）
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# 日志文件
+*.log
+logs/

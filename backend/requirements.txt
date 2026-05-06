@@ -1,0 +1,6 @@
+# 后端核心依赖
+fastapi==0.104.1          # 后端框架
+uvicorn[standard]==0.24.0 # 异步服务器（用于启动FastAPI）
+sqlalchemy==2.0.23        # ORM框架（操作数据库）
+pymysql==1.1.0            # MySQL驱动（连接MySQL）
+python-dotenv==1.0.0      # 读取.env环境变量
